@@ -1,0 +1,47 @@
+import requests, zipfile, os, sys
+
+# ---------------- CONFIG ----------------
+# Paste your GitHub raw link here
+RAW_URL = "https://raw.githubusercontent.com/<username>/<repo>/main/tempfile.zip"
+
+LOCAL_ZIP = "tempfile.zip"
+EXTRACT_DIR = "tempfile"
+
+# ---------------- FUNCTIONS ----------------
+def download_zip():
+    try:
+        r = requests.get(RAW_URL, timeout=15)
+        r.raise_for_status()
+        with open(LOCAL_ZIP, "wb") as f:
+            f.write(r.content)
+        print(f"✅ Zip downloaded: {LOCAL_ZIP}")
+    except Exception as e:
+        print(f"❌ Failed to download zip: {e}")
+        sys.exit(1)
+
+def extract_zip():
+    try:
+        if not os.path.exists(EXTRACT_DIR):
+            os.makedirs(EXTRACT_DIR)
+        with zipfile.ZipFile(LOCAL_ZIP, 'r') as zip_ref:
+            zip_ref.extractall(EXTRACT_DIR)
+        print(f"✅ Zip extracted to: {EXTRACT_DIR}")
+    except Exception as e:
+        print(f"❌ Failed to extract zip: {e}")
+        sys.exit(1)
+
+def run_main_tool():
+    # Check for main.py inside extracted folder
+    main_path = os.path.join(EXTRACT_DIR, "main.py")
+    if os.path.exists(main_path):
+        print("🚀 Running main tool...")
+        os.system(f'python "{main_path}"')
+    else:
+        print("❌ main.py not found in extracted files")
+        sys.exit(1)
+
+# ---------------- MAIN ----------------
+if __name__ == "__main__":
+    download_zip()
+    extract_zip()
+    run_main_tool()
